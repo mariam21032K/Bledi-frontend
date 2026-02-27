@@ -1,0 +1,29 @@
+<nav class="navbar">
+  <div class="navbar-container">
+    <div class="navbar-brand">
+      <h1 class="brand-title">BLEDI Admin</h1>
+    </div>
+
+    <div class="navbar-right">
+      <div class="user-profile" *ngIf="(currentUser$ | async) as user">
+        <div class="user-menu-toggle" (click)="toggleUserMenu()">
+          <div class="user-avatar">
+            {{ userInitials }}
+          </div>
+          <span class="user-name">{{ userFullName }}</span>
+          <i class="menu-icon">▼</i>
+        </div>
+
+        <div class="user-dropdown" *ngIf="showUserMenu">
+          <div class="dropdown-header">
+            {{ user.email }}
+          </div>
+          <div class="dropdown-divider"></div>
+          <a href="#" class="dropdown-item" (click)="logout(); $event.preventDefault()">
+            <i>🚪</i> Logout
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>

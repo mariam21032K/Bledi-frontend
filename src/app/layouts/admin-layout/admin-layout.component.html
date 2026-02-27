@@ -1,0 +1,16 @@
+<div class="admin-container">
+  <app-navbar></app-navbar>
+  <div class="admin-content">
+    <app-sidebar></app-sidebar>
+    <main class="main-content">
+      <div class="loading-overlay" *ngIf="isLoading">
+        <div class="spinner">
+          <div class="spinner-border" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+        </div>
+      </div>
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

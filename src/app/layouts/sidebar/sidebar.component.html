@@ -1,0 +1,22 @@
+<aside class="sidebar" [class.active]="sidebarOpen">
+  <div class="sidebar-header">
+    <h3>Menu</h3>
+    <button class="close-btn" *ngIf="isMobile" (click)="toggleSidebar()">✕</button>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a
+      *ngFor="let item of menuItems"
+      [routerLink]="item.path"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: false }"
+      class="nav-item"
+      (click)="closeSidebar()"
+    >
+      <span class="nav-icon">{{ item.icon }}</span>
+      <span class="nav-label">{{ item.label }}</span>
+    </a>
+  </nav>
+</aside>
+
+<div class="sidebar-overlay" *ngIf="sidebarOpen && isMobile" (click)="closeSidebar()"></div>
