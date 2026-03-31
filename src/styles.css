@@ -26,8 +26,8 @@
   --color-dark: #2C3E50;
   --color-border: #E0E0E0;
   
-  --color-text: #333333;
-  --color-text-light: #666666;
+  --color-text: #ffffff;
+  --color-text-light: #f9aaaa;
 }
 
 /* Reset and Base Styles */
@@ -81,7 +81,10 @@ h6 {
   font-size: 1rem;
 }
 
-p, span, a {
+p {
+  color: var(--color-dark);
+}
+span, a {
   color: var(--color-text);
 }
 

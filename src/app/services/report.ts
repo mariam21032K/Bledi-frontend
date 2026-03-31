@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 export interface ExportResponse {
@@ -19,10 +19,21 @@ export class ReportService {
 
   constructor(private http: HttpClient) {}
 
+  private getAuthHeaders(): HttpHeaders {
+    const token = localStorage.getItem('bledi_token');
+    if (!token) {
+      console.warn('No auth token found in localStorage');
+    }
+    return new HttpHeaders({
+      Authorization: `Bearer ${token}`
+    });
+  }
+
   /**
    * Export signalements to CSV
    */
   exportSignalementsCSV(filters?: any): Observable<Blob> {
+    const headers = this.getAuthHeaders();
     let params = new HttpParams();
     if (filters?.category) {
       params = params.set('category', filters.category);
@@ -32,6 +43,7 @@ export class ReportService {
     }
 
     return this.http.get(`${this.apiUrl}/signalements/csv`, {
+      headers,
       params,
       responseType: 'blob',
     });
@@ -41,6 +53,7 @@ export class ReportService {
    * Export signalements to Excel
    */
   exportSignalementsExcel(filters?: any): Observable<Blob> {
+    const headers = this.getAuthHeaders();
     let params = new HttpParams();
     if (filters?.category) {
       params = params.set('category', filters.category);
@@ -50,6 +63,7 @@ export class ReportService {
     }
 
     return this.http.get(`${this.apiUrl}/signalements/excel`, {
+      headers,
       params,
       responseType: 'blob',
     });
@@ -59,6 +73,7 @@ export class ReportService {
    * Export signalements to PDF
    */
   exportSignalementsPDF(filters?: any): Observable<Blob> {
+    const headers = this.getAuthHeaders();
     let params = new HttpParams();
     if (filters?.category) {
       params = params.set('category', filters.category);
@@ -68,6 +83,7 @@ export class ReportService {
     }
 
     return this.http.get(`${this.apiUrl}/signalements/pdf`, {
+      headers,
       params,
       responseType: 'blob',
     });
@@ -77,7 +93,9 @@ export class ReportService {
    * Export statistics to PDF
    */
   exportStatisticsPDF(): Observable<Blob> {
+    const headers = this.getAuthHeaders();
     return this.http.get(`${this.apiUrl}/statistics/pdf`, {
+      headers,
       responseType: 'blob',
     });
   }
@@ -86,7 +104,9 @@ export class ReportService {
    * Export statistics to Excel
    */
   exportStatisticsExcel(): Observable<Blob> {
+    const headers = this.getAuthHeaders();
     return this.http.get(`${this.apiUrl}/statistics/excel`, {
+      headers,
       responseType: 'blob',
     });
   }
@@ -95,32 +115,36 @@ export class ReportService {
    * Get dashboard statistics
    */
   getDashboardStats(): Observable<ExportResponse> {
-    return this.http.get<ExportResponse>(`${this.statsUrl}/dashboard`);
+    const headers = this.getAuthHeaders();
+    return this.http.get<ExportResponse>(`${this.statsUrl}/dashboard`, { headers });
   }
 
   /**
    * Get signalements timeline
    */
   getTimelineStats(days: number = 30): Observable<ExportResponse> {
+    const headers = this.getAuthHeaders();
     const params = new HttpParams().set('days', days.toString());
-    return this.http.get<ExportResponse>(`${this.statsUrl}/signalements/timeline`, { params });
+    return this.http.get<ExportResponse>(`${this.statsUrl}/signalements/timeline`, { headers, params });
   }
 
   /**
    * Get interventions statistics
    */
   getInterventionsStats(): Observable<ExportResponse> {
-    return this.http.get<ExportResponse>(`${this.statsUrl}/interventions/stats`);
+    const headers = this.getAuthHeaders();
+    return this.http.get<ExportResponse>(`${this.statsUrl}/interventions/stats`, { headers });
   }
 
   /**
    * Get top signalements
    */
   getTopSignalements(sortBy: string = 'recent', limit: number = 10): Observable<ExportResponse> {
+    const headers = this.getAuthHeaders();
     const params = new HttpParams()
       .set('sortBy', sortBy)
       .set('limit', limit.toString());
-    return this.http.get<ExportResponse>(`${this.statsUrl}/top-signalements`, { params });
+    return this.http.get<ExportResponse>(`${this.statsUrl}/top-signalements`, { headers, params });
   }
 
   /**

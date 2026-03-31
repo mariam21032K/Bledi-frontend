@@ -10,14 +10,8 @@
     <p>Loading dashboard...</p>
   </div>
 
-  <!-- Error State -->
-  <div *ngIf="error && !loading" class="alert alert-danger">
-    <i>⚠️</i> {{ error }}
-    <button (click)="loadDashboardStats()" class="btn-retry">Retry</button>
-  </div>
-
   <!-- Dashboard Content -->
-  <div *ngIf="!loading && !error" class="dashboard-content">
+  <div *ngIf="!loading" class="dashboard-content">
     <!-- KPI Cards Grid -->
     <div class="kpi-grid">
       <!-- Total Signalements -->

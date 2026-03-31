@@ -5,7 +5,7 @@ import { adminGuard } from './guards/admin-guard';
 export const routes: Routes = [
   {
     path: '',
-    redirectTo: '/admin/dashboard',
+    redirectTo: '/login',
     pathMatch: 'full',
   },
   {
@@ -92,10 +92,14 @@ export const routes: Routes = [
         path: 'reports',
         loadComponent: () => import('./features/reports/reports.component').then(m => m.ReportsComponent),
       },
+      {
+        path: 'settings',
+        loadComponent: () => import('./features/settings/settings.component').then(m => m.SettingsComponent),
+      },
     ],
   },
   {
     path: '**',
-    redirectTo: '/admin/dashboard',
+    redirectTo: '/login',
   },
 ];

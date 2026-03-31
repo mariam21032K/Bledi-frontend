@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 export interface SearchFilters {
@@ -31,10 +31,21 @@ export class SearchService {
 
   constructor(private http: HttpClient) {}
 
+  private getAuthHeaders(): HttpHeaders {
+    const token = localStorage.getItem('bledi_token');
+    if (!token) {
+      console.warn('No auth token found in localStorage');
+    }
+    return new HttpHeaders({
+      Authorization: `Bearer ${token}`
+    });
+  }
+
   /**
    * Search signalements with advanced filters
    */
   searchSignalements(query: string, filters?: SearchFilters, page: number = 1, limit: number = 20): Observable<SearchResponse> {
+    const headers = this.getAuthHeaders();
     let params = new HttpParams()
       .set('q', query)
       .set('page', page.toString())
@@ -69,13 +80,14 @@ export class SearchService {
       params = params.set('sortOrder', filters.sortOrder);
     }
 
-    return this.http.get<SearchResponse>(`${this.apiUrl}/signalements`, { params });
+    return this.http.get<SearchResponse>(`${this.apiUrl}/signalements`, { headers, params });
   }
 
   /**
    * Get available filters for search
    */
   getFilters(): Observable<SearchResponse> {
-    return this.http.get<SearchResponse>(`${this.apiUrl}/filters`);
+    const headers = this.getAuthHeaders();
+    return this.http.get<SearchResponse>(`${this.apiUrl}/filters`, { headers });
   }
 }

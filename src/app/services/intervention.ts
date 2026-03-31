@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpHeaders } from '@angular/common/http';
 import { Observable, BehaviorSubject } from 'rxjs';
 import { tap } from 'rxjs/operators';
 
@@ -43,15 +43,26 @@ export class InterventionService {
 
   constructor(private http: HttpClient) {}
 
+  private getAuthHeaders(): HttpHeaders {
+    const token = localStorage.getItem('bledi_token');
+    if (!token) {
+      console.warn('No auth token found in localStorage');
+    }
+    return new HttpHeaders({
+      Authorization: `Bearer ${token}`
+    });
+  }
+
   /**
    * Get all interventions with pagination
    */
   getInterventions(page: number = 1, limit: number = 20): Observable<InterventionResponse> {
+    const headers = this.getAuthHeaders();
     const params = new HttpParams()
       .set('page', page.toString())
       .set('limit', limit.toString());
 
-    return this.http.get<InterventionResponse>(this.apiUrl, { params }).pipe(
+    return this.http.get<InterventionResponse>(this.apiUrl, { headers, params }).pipe(
       tap(response => {
         if (response.data && Array.isArray(response.data)) {
           this.interventionsSubject.next(response.data);
@@ -66,14 +77,16 @@ export class InterventionService {
    * Get intervention by ID
    */
   getIntervention(id: number): Observable<InterventionResponse> {
-    return this.http.get<InterventionResponse>(`${this.apiUrl}/${id}`);
+    const headers = this.getAuthHeaders();
+    return this.http.get<InterventionResponse>(`${this.apiUrl}/${id}`, { headers });
   }
 
   /**
    * Create new intervention
    */
   create(data: any): Observable<InterventionResponse> {
-    return this.http.post<InterventionResponse>(this.apiUrl, data).pipe(
+    const headers = this.getAuthHeaders();
+    return this.http.post<InterventionResponse>(this.apiUrl, data, { headers }).pipe(
       tap(response => {
         if (response.success) {
           this.getInterventions().subscribe();
@@ -86,7 +99,8 @@ export class InterventionService {
    * Update intervention
    */
   update(id: number, data: any): Observable<InterventionResponse> {
-    return this.http.put<InterventionResponse>(`${this.apiUrl}/${id}`, data).pipe(
+    const headers = this.getAuthHeaders();
+    return this.http.put<InterventionResponse>(`${this.apiUrl}/${id}`, data, { headers }).pipe(
       tap(response => {
         if (response.success) {
           this.getInterventions().subscribe();
@@ -99,7 +113,8 @@ export class InterventionService {
    * Delete intervention
    */
   delete(id: number): Observable<InterventionResponse> {
-    return this.http.delete<InterventionResponse>(`${this.apiUrl}/${id}`).pipe(
+    const headers = this.getAuthHeaders();
+    return this.http.delete<InterventionResponse>(`${this.apiUrl}/${id}`, { headers }).pipe(
       tap(response => {
         if (response.success) {
           this.getInterventions().subscribe();
@@ -112,7 +127,8 @@ export class InterventionService {
    * Get interventions by signalement
    */
   getBySignalement(signalementId: number): Observable<InterventionResponse> {
+    const headers = this.getAuthHeaders();
     const params = new HttpParams().set('signalementId', signalementId.toString());
-    return this.http.get<InterventionResponse>(this.apiUrl, { params });
+    return this.http.get<InterventionResponse>(this.apiUrl, { headers, params });
   }
 }

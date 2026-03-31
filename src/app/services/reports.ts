@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 @Injectable({
@@ -10,23 +10,38 @@ export class ReportsService {
 
   constructor(private http: HttpClient) {}
 
+  private getAuthHeaders(): HttpHeaders {
+    const token = localStorage.getItem('bledi_token');
+    if (!token) {
+      console.warn('No auth token found in localStorage');
+    }
+    return new HttpHeaders({
+      Authorization: `Bearer ${token}`
+    });
+  }
+
   getReports(): Observable<any> {
-    return this.http.get(`${this.apiUrl}`);
+    const headers = this.getAuthHeaders();
+    return this.http.get(`${this.apiUrl}`, { headers });
   }
 
   getReport(id: number): Observable<any> {
-    return this.http.get(`${this.apiUrl}/${id}`);
+    const headers = this.getAuthHeaders();
+    return this.http.get(`${this.apiUrl}/${id}`, { headers });
   }
 
   generateReport(): Observable<any> {
-    return this.http.post(`${this.apiUrl}/generate`, {});
+    const headers = this.getAuthHeaders();
+    return this.http.post(`${this.apiUrl}/generate`, {}, { headers });
   }
 
   downloadReport(id: number): Observable<Blob> {
-    return this.http.get(`${this.apiUrl}/${id}/download`, { responseType: 'blob' });
+    const headers = this.getAuthHeaders();
+    return this.http.get(`${this.apiUrl}/${id}/download`, { headers, responseType: 'blob' });
   }
 
   deleteReport(id: number): Observable<any> {
-    return this.http.delete(`${this.apiUrl}/${id}`);
+    const headers = this.getAuthHeaders();
+    return this.http.delete(`${this.apiUrl}/${id}`, { headers });
   }
 }

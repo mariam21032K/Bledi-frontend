@@ -9,7 +9,7 @@ import { AuthService } from '../../../services/auth';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './login.component.html',
-  styleUrl: './login.component.css',
+  styleUrls: ['./login.component.css'],
 })
 export class LoginComponent implements OnInit {
   loginForm: FormGroup;
@@ -28,9 +28,7 @@ export class LoginComponent implements OnInit {
       password: ['', [Validators.required, Validators.minLength(6)]],
     });
   }
-
   ngOnInit(): void {
-    // If already logged in, redirect to dashboard
     if (this.authService.isAuthenticated()) {
       this.router.navigate(['/admin/dashboard']);
     }
@@ -39,22 +37,25 @@ export class LoginComponent implements OnInit {
   get f() {
     return this.loginForm.controls;
   }
+  
 
   onSubmit(): void {
     this.submitted = true;
     this.error = '';
 
-    if (this.loginForm.invalid) {
-      return;
-    }
+if (this.loginForm.invalid || this.loading) return;
 
     this.loading = true;
+
     const { email, password } = this.loginForm.value;
 
     this.authService.login(email, password).subscribe({
       next: (response: any) => {
-        if (response.success) {
-          // Redirect based on role
+        if (response.accessToken) {
+          //Save token to localStorage
+          localStorage.setItem('bledi_token', response.accessToken);
+          this.loading = false;
+          // Navigate to dashboard
           this.router.navigate(['/admin/dashboard']);
         } else {
           this.error = response.error || 'Login failed';
@@ -62,7 +63,7 @@ export class LoginComponent implements OnInit {
         }
       },
       error: (err: any) => {
-        this.error = err.message || 'An error occurred during login';
+        this.error = err.error?.message || 'An error occurred during login';
         this.loading = false;
       },
     });
@@ -70,13 +71,5 @@ export class LoginComponent implements OnInit {
 
   togglePasswordVisibility(): void {
     this.showPassword = !this.showPassword;
-  }
-
-  // Demo login for testing
-  demoAdminLogin(): void {
-    this.loginForm.patchValue({
-      email: 'admin@bledi.com',
-      password: 'password123',
-    });
   }
 }

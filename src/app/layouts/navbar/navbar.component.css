@@ -1,29 +1,52 @@
 .navbar {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #1e3a5f 0%, #2d5a8c 100%);
   color: white;
-  padding: 1rem 0;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  padding: 0.8rem 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   z-index: 100;
+  position: sticky;
+  top: 0;
 }
 
 .navbar-container {
-  max-width: 1400px;
+  max-width: 100%;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 24px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  height: 70px;
 }
 
 .navbar-brand {
   display: flex;
   align-items: center;
+  gap: 12px;
+}
+
+.brand-logo-img {
+  height: 45px;
+  width: auto;
+  object-fit: contain;
+  margin-right: 8px;
 }
 
 .brand-title {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #ffffff;
+  text-transform: uppercase;
+}
+
+.brand-subtitle {
+  font-size: 0.7rem;
   font-weight: 600;
+  color: #ff6b6b;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  margin-left: 4px;
 }
 
 .navbar-right {
@@ -47,7 +70,8 @@
 }
 
 .user-menu-toggle:hover {
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
 }
 
 .user-avatar {
@@ -80,10 +104,10 @@
   right: 0;
   background: white;
   border-radius: 4px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
   min-width: 200px;
   margin-top: 8px;
-  color: #333;
+  color: #243D56;
   z-index: 200;
 }
 
@@ -95,7 +119,7 @@
 }
 
 .dropdown-divider {
-  border-top: 1px solid #eee;
+  border-top: 1px solid #E0E0E0;
 }
 
 .dropdown-item {
@@ -103,7 +127,7 @@
   align-items: center;
   gap: 10px;
   padding: 10px 16px;
-  color: #333;
+  color: #243D56;
   text-decoration: none;
   transition: background-color 0.2s;
   border: none;

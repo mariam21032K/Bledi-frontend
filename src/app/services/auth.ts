@@ -6,23 +6,24 @@ import { tap, map } from 'rxjs/operators';
 import { isPlatformBrowser } from '@angular/common';
 
 export interface AuthResponse {
-  success: boolean;
-  code?: string;
-  timestamp?: string;
-  data?: {
+  success?: boolean;
+  error?: string;
+  accessToken?: string;
+  refreshToken?: string;
+  tokenType?: string;
+  expiresIn?: number;
+  user?: {
     id: number;
     email: string;
     firstName: string;
     lastName: string;
-    roles: string[];
-    userRole?: string;
+    roles?: string[];
+    role?: string;
     language?: string;
     isActive?: boolean;
     createdAt?: string;
     updatedAt?: string;
-    token?: string;
   };
-  error?: string;
 }
 
 export interface User {
@@ -94,25 +95,23 @@ export class AuthService {
   login(email: string, password: string): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.apiUrl}/login`, { email, password }).pipe(
       tap(response => {
-        if (response.success && response.data) {
-          const user: User = {
-            id: response.data.id,
-            email: response.data.email,
-            firstName: response.data.firstName,
-            lastName: response.data.lastName,
-            roles: response.data.roles || [],
-            userRole: response.data.userRole || 'CITIZEN',
-            language: response.data.language || 'en',
-            isActive: response.data.isActive ?? true,
-            createdAt: response.data.createdAt || '',
-            updatedAt: response.data.updatedAt || '',
-          };
+        if (response.accessToken && response.user) {
+          const user = {
+            id: response.user.id,
+            email: response.user.email,
+            firstName: response.user.firstName,
+            lastName: response.user.lastName,
+            roles: response.user.roles || [response.user.role ? `ROLE_${response.user.role}` : 'ROLE_USER'],
+            userRole: response.user.role || 'CITIZEN',
+            language: response.user.language || 'en',
+            isActive: response.user.isActive ?? true,
+            createdAt: response.user.createdAt || '',
+            updatedAt: response.user.updatedAt || '',
+          } as User;
 
           // Store token and user (only in browser)
           if (isPlatformBrowser(this.platformId)) {
-            if (response.data.token) {
-              localStorage.setItem(this.tokenKey, response.data.token);
-            }
+            localStorage.setItem(this.tokenKey, response.accessToken);
             localStorage.setItem(this.userKey, JSON.stringify(user));
           }
 
@@ -129,16 +128,36 @@ export class AuthService {
    * Register a new user
    */
   register(firstName: string, lastName: string, email: string, password: string): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.apiUrl}/register`, {
+    return this.http.post<any>(`${this.apiUrl}/register`, {
       firstName,
       lastName,
       email,
       password,
     }).pipe(
       tap(response => {
-        if (response.success) {
-          // Auto-login after registration
-          this.login(email, password).subscribe();
+        if (response.accessToken && response.user) {
+          const user = {
+            id: response.user.id,
+            email: response.user.email,
+            firstName: response.user.firstName,
+            lastName: response.user.lastName,
+            roles: response.user.roles || [response.user.role ? `ROLE_${response.user.role}` : 'ROLE_USER'],
+            userRole: response.user.role || 'CITIZEN',
+            language: response.user.language || 'en',
+            isActive: response.user.isActive ?? true,
+            createdAt: response.user.createdAt || '',
+            updatedAt: response.user.updatedAt || '',
+          } as User;
+
+          // Save token and user
+          if (isPlatformBrowser(this.platformId)) {
+            localStorage.setItem(this.tokenKey, response.accessToken);
+            localStorage.setItem(this.userKey, JSON.stringify(user));
+          }
+
+          this.currentUserSubject.next(user);
+          this.isAuthenticatedSubject.next(true);
+          this.isAdminSubject.next(response.user.role === 'ADMIN');
         }
       })
     );

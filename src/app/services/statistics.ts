@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable, BehaviorSubject } from 'rxjs';
 import { tap } from 'rxjs/operators';
 
@@ -65,25 +65,40 @@ export class StatisticsService {
 
   constructor(private http: HttpClient) {}
 
+private getAuthHeaders(): HttpHeaders {
+  const token = localStorage.getItem('bledi_token');
+  if (!token) {
+    console.warn('No auth token found in localStorage');
+  }
+  return new HttpHeaders({
+    Authorization: `Bearer ${token}`
+  });
+}
+
   /**
    * Get dashboard overview statistics
    */
-  getDashboardStats(): Observable<StatisticsResponse> {
-    return this.http.get<StatisticsResponse>(`${this.apiUrl}/dashboard`).pipe(
-      tap(response => {
-        if (response.success && response.data) {
-          this.dashboardStatsSubject.next(response.data);
-        }
-      })
-    );
-  }
+ getDashboardStats(): Observable<StatisticsResponse> {
+  const headers = this.getAuthHeaders();
+  return this.http.get<StatisticsResponse>(
+    `${this.apiUrl}/dashboard`,
+    { headers }
+  ).pipe(
+    tap(response => {
+      if (response.success && response.data) {
+        console.log('Dashboard stats loaded successfully:', response.data);
+      }
+    })
+  );
+}
 
   /**
    * Get signalements timeline (last N days)
    */
   getTimelineStats(days: number = 30): Observable<StatisticsResponse> {
+    const headers = this.getAuthHeaders();
     const params = new HttpParams().set('days', days.toString());
-    return this.http.get<StatisticsResponse>(`${this.apiUrl}/signalements/timeline`, { params }).pipe(
+    return this.http.get<StatisticsResponse>(`${this.apiUrl}/signalements/timeline`, { headers, params }).pipe(
       tap(response => {
         if (response.success && response.data && Array.isArray(response.data)) {
           this.timelineStatsSubject.next(response.data);
@@ -96,30 +111,34 @@ export class StatisticsService {
    * Get interventions statistics
    */
   getInterventionsStats(): Observable<StatisticsResponse> {
-    return this.http.get<StatisticsResponse>(`${this.apiUrl}/interventions/stats`);
+    const headers = this.getAuthHeaders();
+    return this.http.get<StatisticsResponse>(`${this.apiUrl}/interventions/stats`, { headers });
   }
 
   /**
    * Get top signalements
    */
   getTopSignalements(sortBy: string = 'recent', limit: number = 10): Observable<StatisticsResponse> {
+    const headers = this.getAuthHeaders();
     const params = new HttpParams()
       .set('sortBy', sortBy)
       .set('limit', limit.toString());
-    return this.http.get<StatisticsResponse>(`${this.apiUrl}/top-signalements`, { params });
+    return this.http.get<StatisticsResponse>(`${this.apiUrl}/top-signalements`, { headers, params });
   }
 
   /**
    * Get statistics by category
    */
   getCategoryStats(): Observable<StatisticsResponse> {
-    return this.http.get<StatisticsResponse>(`${this.apiUrl}/categories`);
+    const headers = this.getAuthHeaders();
+    return this.http.get<StatisticsResponse>(`${this.apiUrl}/categories`, { headers });
   }
 
   /**
    * Get statistics by status
    */
   getStatusStats(): Observable<StatisticsResponse> {
-    return this.http.get<StatisticsResponse>(`${this.apiUrl}/status`);
+    const headers = this.getAuthHeaders();
+    return this.http.get<StatisticsResponse>(`${this.apiUrl}/status`, { headers });
   }
 }

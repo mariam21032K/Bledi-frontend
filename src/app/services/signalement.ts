@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpHeaders } from '@angular/common/http';
 import { Observable, BehaviorSubject } from 'rxjs';
 import { tap } from 'rxjs/operators';
 
@@ -48,10 +48,21 @@ export class SignalementService {
 
   constructor(private http: HttpClient) {}
 
+  private getAuthHeaders(): HttpHeaders {
+    const token = localStorage.getItem('bledi_token');
+    if (!token) {
+      console.warn('No auth token found in localStorage');
+    }
+    return new HttpHeaders({
+      Authorization: `Bearer ${token}`
+    });
+  }
+
   /**
    * Get all signalements with pagination
    */
   getSignalements(page: number = 1, limit: number = 20, filters?: any): Observable<SignalementResponse> {
+    const headers = this.getAuthHeaders();
     let params = new HttpParams()
       .set('page', page.toString())
       .set('limit', limit.toString());
@@ -66,7 +77,7 @@ export class SignalementService {
       params = params.set('category', filters.category);
     }
 
-    return this.http.get<SignalementResponse>(this.apiUrl, { params }).pipe(
+    return this.http.get<SignalementResponse>(this.apiUrl, { headers, params }).pipe(
       tap(response => {
         if (response.data && Array.isArray(response.data)) {
           this.signalementsSubject.next(response.data);
@@ -81,14 +92,16 @@ export class SignalementService {
    * Get signalement by ID
    */
   getSignalment(id: number): Observable<SignalementResponse> {
-    return this.http.get<SignalementResponse>(`${this.apiUrl}/${id}`);
+    const headers = this.getAuthHeaders();
+    return this.http.get<SignalementResponse>(`${this.apiUrl}/${id}`, { headers });
   }
 
   /**
    * Create new signalement
    */
   create(data: any): Observable<SignalementResponse> {
-    return this.http.post<SignalementResponse>(this.apiUrl, data).pipe(
+    const headers = this.getAuthHeaders();
+    return this.http.post<SignalementResponse>(this.apiUrl, data, { headers }).pipe(
       tap(response => {
         if (response.success) {
           this.getSignalements().subscribe();
@@ -101,7 +114,8 @@ export class SignalementService {
    * Update signalement
    */
   update(id: number, data: any): Observable<SignalementResponse> {
-    return this.http.put<SignalementResponse>(`${this.apiUrl}/${id}`, data).pipe(
+    const headers = this.getAuthHeaders();
+    return this.http.put<SignalementResponse>(`${this.apiUrl}/${id}`, data, { headers }).pipe(
       tap(response => {
         if (response.success) {
           this.getSignalements().subscribe();
@@ -114,7 +128,8 @@ export class SignalementService {
    * Delete signalement
    */
   delete(id: number): Observable<SignalementResponse> {
-    return this.http.delete<SignalementResponse>(`${this.apiUrl}/${id}`).pipe(
+    const headers = this.getAuthHeaders();
+    return this.http.delete<SignalementResponse>(`${this.apiUrl}/${id}`, { headers }).pipe(
       tap(response => {
         if (response.success) {
           this.getSignalements().subscribe();
@@ -127,7 +142,8 @@ export class SignalementService {
    * Update signalement status (for municipal agents)
    */
   updateStatus(id: number, status: string): Observable<SignalementResponse> {
-    return this.http.patch<SignalementResponse>(`${this.apiUrl}/${id}/status`, { status }).pipe(
+    const headers = this.getAuthHeaders();
+    return this.http.patch<SignalementResponse>(`${this.apiUrl}/${id}/status`, { status }, { headers }).pipe(
       tap(response => {
         if (response.success) {
           this.getSignalements().subscribe();

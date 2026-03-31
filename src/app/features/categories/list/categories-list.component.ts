@@ -12,7 +12,7 @@ import { Subject, takeUntil } from 'rxjs';
     <div class="container mt-5">
       <div class="d-flex justify-content-between align-items-center mb-4">
         <h2>Categories</h2>
-        <a routerLink="/admin/categories/create" class="btn btn-primary">
+        <a routerLink="/admin/categories/create" class="btn btn-add-category">
           + Add Category
         </a>
       </div>
@@ -54,8 +54,23 @@ import { Subject, takeUntil } from 'rxjs';
   `,
   styles: [`
     .container { max-width: 1200px; }
-    .btn-primary { background-color: #8B5CF6; border-color: #8B5CF6; }
-    .btn-primary:hover { background-color: #7C3AED; }
+    .btn-add-category { 
+      background-color: #ff6b6b; 
+      color: white;
+      border-color: #ff6b6b;
+      padding: 8px 16px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      display: inline-block;
+    }
+    .btn-add-category:hover { 
+      background-color: #e55555;
+      border-color: #e55555;
+      transform: translateY(-2px);
+      box-shadow: 0 2px 8px rgba(255, 107, 107, 0.3);
+    }
   `]
 })
 export class CategoriesListComponent implements OnInit, OnDestroy {

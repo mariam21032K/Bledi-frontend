@@ -9,7 +9,7 @@ import { AuthService } from '../../../services/auth';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './register.component.html',
-  styleUrl: './register.component.css',
+  styleUrls: ['./register.component.css'],
 })
 export class RegisterComponent implements OnInit {
   registerForm: FormGroup;
@@ -33,7 +33,6 @@ export class RegisterComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // If already logged in, redirect to dashboard
     if (this.authService.isAuthenticated()) {
       this.router.navigate(['/admin/dashboard']);
     }
@@ -47,9 +46,7 @@ export class RegisterComponent implements OnInit {
     this.submitted = true;
     this.error = '';
 
-    if (this.registerForm.invalid) {
-      return;
-    }
+    if (this.registerForm.invalid) return;
 
     if (this.registerForm.get('password')?.value !== this.registerForm.get('confirmPassword')?.value) {
       this.error = 'Passwords do not match';
@@ -57,11 +54,16 @@ export class RegisterComponent implements OnInit {
     }
 
     this.loading = true;
+
     const { firstName, lastName, email, password } = this.registerForm.value;
 
     this.authService.register(firstName, lastName, email, password).subscribe({
       next: (response: any) => {
-        if (response.success) {
+        if (response.accessToken) {
+          //  Save token to localStorage
+          localStorage.setItem('bledi_token', response.accessToken);
+
+          // Navigate to dashboard
           this.router.navigate(['/admin/dashboard']);
         } else {
           this.error = response.error || 'Registration failed';
@@ -69,7 +71,7 @@ export class RegisterComponent implements OnInit {
         }
       },
       error: (err: any) => {
-        this.error = err.message || 'An error occurred during registration';
+        this.error = err.error?.message || 'An error occurred during registration';
         this.loading = false;
       },
     });

@@ -73,6 +73,7 @@ export class StatisticsComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response: any) => {
+          
           this.stats = response.data || response;
           this.loading = false;
         },

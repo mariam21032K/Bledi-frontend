@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpHeaders } from '@angular/common/http';
 import { Observable, BehaviorSubject } from 'rxjs';
 import { tap } from 'rxjs/operators';
 
@@ -35,6 +35,16 @@ export class CategoryService {
     this.loadCategories();
   }
 
+  private getAuthHeaders(): HttpHeaders {
+    const token = localStorage.getItem('bledi_token');
+    if (!token) {
+      console.warn('No auth token found in localStorage');
+    }
+    return new HttpHeaders({
+      Authorization: `Bearer ${token}`
+    });
+  }
+
   /**
    * Load all categories
    */
@@ -46,7 +56,8 @@ export class CategoryService {
    * Get all categories
    */
   getCategories(): Observable<CategoryResponse> {
-    return this.http.get<CategoryResponse>(this.apiUrl).pipe(
+    const headers = this.getAuthHeaders();
+    return this.http.get<CategoryResponse>(this.apiUrl, { headers }).pipe(
       tap(response => {
         if (response.data && Array.isArray(response.data)) {
           this.categoriesSubject.next(response.data);
@@ -61,14 +72,16 @@ export class CategoryService {
    * Get category by ID
    */
   getCategory(id: number): Observable<CategoryResponse> {
-    return this.http.get<CategoryResponse>(`${this.apiUrl}/${id}`);
+    const headers = this.getAuthHeaders();
+    return this.http.get<CategoryResponse>(`${this.apiUrl}/${id}`, { headers });
   }
 
   /**
    * Create new category
    */
   create(data: any): Observable<CategoryResponse> {
-    return this.http.post<CategoryResponse>(this.apiUrl, data).pipe(
+    const headers = this.getAuthHeaders();
+    return this.http.post<CategoryResponse>(this.apiUrl, data, { headers }).pipe(
       tap(response => {
         if (response.success) {
           this.loadCategories();
@@ -81,7 +94,8 @@ export class CategoryService {
    * Update category
    */
   update(id: number, data: any): Observable<CategoryResponse> {
-    return this.http.put<CategoryResponse>(`${this.apiUrl}/${id}`, data).pipe(
+    const headers = this.getAuthHeaders();
+    return this.http.put<CategoryResponse>(`${this.apiUrl}/${id}`, data, { headers }).pipe(
       tap(response => {
         if (response.success) {
           this.loadCategories();
@@ -94,7 +108,8 @@ export class CategoryService {
    * Delete category
    */
   delete(id: number): Observable<CategoryResponse> {
-    return this.http.delete<CategoryResponse>(`${this.apiUrl}/${id}`).pipe(
+    const headers = this.getAuthHeaders();
+    return this.http.delete<CategoryResponse>(`${this.apiUrl}/${id}`, { headers }).pipe(
       tap(response => {
         if (response.success) {
           this.loadCategories();

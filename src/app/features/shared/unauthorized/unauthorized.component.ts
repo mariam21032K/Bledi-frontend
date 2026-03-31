@@ -1,12 +1,18 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-unauthorized',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule],
   templateUrl: './unauthorized.component.html',
   styleUrl: './unauthorized.component.css',
 })
-export class UnauthorizedComponent {}
+export class UnauthorizedComponent {
+  private router = inject(Router);
+
+  goToLogin(): void {
+    this.router.navigate(['/login']);
+  }
+}

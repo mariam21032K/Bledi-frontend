@@ -3,7 +3,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #243D56 0%, #1A2D42 100%);
   padding: 20px;
 }
 
@@ -14,16 +14,18 @@
   text-align: center;
   max-width: 500px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  border-top: 4px solid #C1272D;
 }
 
 .icon {
   font-size: 4rem;
   margin-bottom: 20px;
+  color: #C1272D;
 }
 
 .unauthorized-card h1 {
   margin: 0 0 10px 0;
-  color: #333;
+  color: #243D56;
   font-size: 2rem;
 }
 
@@ -49,20 +51,20 @@
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #C1272D 0%, #8B1D21 100%);
   color: white;
 }
 
 .btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 10px 20px rgba(193, 39, 45, 0.3);
 }
 
 .btn-secondary {
-  background: #f0f0f0;
-  color: #333;
+  background: #e5060690;
+  color: #243D56;
 }
 
 .btn-secondary:hover {
-  background: #e0e0e0;
+  background: #d5d5d5;
 }

@@ -6,7 +6,7 @@ import {
   HttpEvent,
 } from '@angular/common/http';
 import { Observable, BehaviorSubject } from 'rxjs';
-import { tap } from 'rxjs/operators';
+import { tap, finalize } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
@@ -25,16 +25,10 @@ export class LoadingInterceptor implements HttpInterceptor {
     this.requestsSubject.next(currentRequests + 1);
 
     return next.handle(request).pipe(
-      tap(
-        () => {
-          const currentRequests = this.requestsSubject.value;
-          this.requestsSubject.next(Math.max(0, currentRequests - 1));
-        },
-        () => {
-          const currentRequests = this.requestsSubject.value;
-          this.requestsSubject.next(Math.max(0, currentRequests - 1));
-        }
-      )
+      finalize(() => {
+        const currentRequests = this.requestsSubject.value;
+        this.requestsSubject.next(Math.max(0, currentRequests - 1));
+      })
     );
   }
 }

@@ -17,7 +17,7 @@ interface NavItem {
   standalone: true,
   imports: [CommonModule, RouterLink, RouterLinkActive],
   templateUrl: './sidebar.component.html',
-  styleUrl: './sidebar.component.css',
+  styleUrls: ['./sidebar.component.css'],
 })
 export class SidebarComponent implements OnInit {
   isMobile = false;
@@ -33,6 +33,7 @@ export class SidebarComponent implements OnInit {
     { label: 'Users', path: '/admin/users', icon: '👥' },
     { label: 'Statistics', path: '/admin/statistics', icon: '📈' },
     { label: 'Reports', path: '/admin/reports', icon: '📄' },
+    { label: 'Settings', path: '/admin/settings', icon: '⚙️' },
   ];
 
   constructor(private authService: AuthService) {

@@ -36,10 +36,10 @@ export const adminGuard: CanActivateFn = (route, state) => {
     return false;
   }
 
-  if (!authService.isAdmin()) {
-    router.navigate(['/unauthorized']);
-    return false;
-  }
+  //if (!authService.isAdmin()) {
+   // router.navigate(['/unauthorized']);
+    //return false;
+  //}
 
   return true;
 };
